@@ -1,0 +1,186 @@
+{
+  "info": {
+    "name": "zapo-api",
+    "description": "API REST sobre o zapo-js (WhatsApp Web). Defina as variaveis baseUrl e apiKey na colecao. Ao criar uma sessao, o id retornado e salvo automaticamente em sessionId.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "X-API-Key", "type": "string" },
+      { "key": "value", "value": "{{apiKey}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "apiKey", "value": "change-me" },
+    { "key": "sessionId", "value": "minha-sessao" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Healthcheck",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "Create session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.id) {",
+                  "  pm.collectionVariables.set('sessionId', json.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"minha-sessao\",\n  \"webhookUrl\": \"https://exemplo.com/hook\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Cria e conecta uma sessao. id e webhookUrl sao opcionais.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions"]
+            }
+          }
+        },
+        {
+          "name": "List sessions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions"]
+            }
+          }
+        },
+        {
+          "name": "Get session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{sessionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions", "{{sessionId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get QR",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Retorna o QR atual (string + PNG data URL). status vira 'open' quando autenticada.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{sessionId}}/qr",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions", "{{sessionId}}", "qr"]
+            }
+          }
+        },
+        {
+          "name": "Request pairing code",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phoneNumber\": \"5511999999999\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Alternativa ao QR: gera um codigo de pareamento. A sessao precisa estar com status 'qr'.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{sessionId}}/pairing-code",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions", "{{sessionId}}", "pairing-code"]
+            }
+          }
+        },
+        {
+          "name": "Delete session",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "description": "Faz logout e remove a sessao.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{sessionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions", "{{sessionId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "item": [
+        {
+          "name": "Send text message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"5511999999999\",\n  \"text\": \"ola!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "to aceita numero puro (vira @s.whatsapp.net) ou JID completo (grupos ...@g.us).",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{sessionId}}/messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions", "{{sessionId}}", "messages"]
+            }
+          }
+        },
+        {
+          "name": "Send media message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"5511999999999\",\n  \"type\": \"image\",\n  \"media\": \"https://picsum.photos/600\",\n  \"caption\": \"foto\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "type: image | video | audio | document. media aceita URL http(s), data URI ou base64. fileName e usado em documentos.",
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{sessionId}}/messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions", "{{sessionId}}", "messages"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
